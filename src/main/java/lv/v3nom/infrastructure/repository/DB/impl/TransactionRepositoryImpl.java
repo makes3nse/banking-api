@@ -37,9 +37,11 @@ public class TransactionRepositoryImpl implements TransactionRepository {
             ps.setString(6, transaction.getTransactionType().getTransactionName());
             ps.setString(7, transaction.getTransactionStatus().getValue());
             ps.setTimestamp(8, Timestamp.valueOf(transaction.getCreatedAt()));
-            ps.setTimestamp(9, Timestamp.valueOf(transaction.getCompletedAt()));
+            ps.setTimestamp(9, transaction.getCompletedAt() != null
+                    ? Timestamp.valueOf(transaction.getCompletedAt()) : null);
             ps.setString(10, transaction.getReturnReason());
             ps.setString(11, transaction.getRejectReason());
+            ps.executeUpdate();
         } catch (SQLException e) {
             throw new RuntimeException("Failed to save transaction", e);
         }
@@ -71,7 +73,6 @@ public class TransactionRepositoryImpl implements TransactionRepository {
             while (rs.next()) {
                 result.add(mapRowToTransaction(rs));
             }
-            //throw new TransactionNotFoundException(accountId);
         } catch (SQLException e) {
             throw new RuntimeException("Failed to find transaction by account_id", e);
         }
@@ -157,10 +158,12 @@ public class TransactionRepositoryImpl implements TransactionRepository {
         TransactionType type = TransactionType.of(rs.getString("type"));
         TransactionStatus status = TransactionStatus.of(rs.getString("status"));
         LocalDateTime createdAt = rs.getTimestamp("created_at").toLocalDateTime();
-        LocalDateTime updatedAt = rs.getTimestamp("updated_at") != null ? rs.getTimestamp("updated_at").toLocalDateTime() : null;
+        LocalDateTime completedAt = rs.getTimestamp("completed_at") != null
+                ? rs.getTimestamp("completed_at").toLocalDateTime() : null;
         String returnReason = rs.getString("return_reason");
         String rejectReason = rs.getString("reject_reason");
 
-        return Transaction.reconstitute(id, currency, amount, sourceAccount, targetAccount, type, status, createdAt, updatedAt, returnReason, rejectReason);
+        return Transaction.reconstitute(id, currency, amount, sourceAccount, targetAccount,
+                type, status, createdAt, completedAt, returnReason, rejectReason);
     }
 }
