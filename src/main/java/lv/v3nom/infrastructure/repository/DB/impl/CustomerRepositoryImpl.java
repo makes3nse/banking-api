@@ -24,8 +24,8 @@ public class CustomerRepositoryImpl implements CustomerRepository {
 
     @Override
     public void save(Customer customer) {
-        String sql = "INSERT INTO customers (id, role, status, name, email, phone, pwd_hash, created_at, updated_at)" +
-                     "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)" +
+        String sql = "INSERT INTO customers (id, role, status, name, email, phone, pwd_hash, created_at, updated_at) " +
+                     "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) " +
                      "ON CONFLICT (id) DO UPDATE SET status = ?, updated_at?";
         try (Connection conn = dataSource.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
