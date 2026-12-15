@@ -1,8 +1,13 @@
+data/
 target/
 !.mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
 .kotlin
+
+### Project Generated Data ###
+.session
+.user
 
 ### IntelliJ IDEA ###
 .idea/modules.xml
@@ -37,3 +42,8 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+#local
+.session
+.user
+/data/
