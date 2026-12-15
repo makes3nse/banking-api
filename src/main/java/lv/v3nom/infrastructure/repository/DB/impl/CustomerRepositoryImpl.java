@@ -25,8 +25,8 @@ public class CustomerRepositoryImpl implements CustomerRepository {
     @Override
     public void save(Customer customer) {
         String sql = "INSERT INTO customers (id, role, status, name, email, phone, pwd_hash, created_at, updated_at) " +
-                     "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) " +
-                     "ON CONFLICT (id) DO UPDATE SET status = ?, updated_at?";
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) " +
+                "ON CONFLICT (id) DO UPDATE SET status = ?, updated_at = ?";
         try (Connection conn = dataSource.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, customer.getId().getValue());
@@ -40,11 +40,11 @@ public class CustomerRepositoryImpl implements CustomerRepository {
             ps.setTimestamp(9, customer.getUpdatedAt() != null ? Timestamp.valueOf(customer.getUpdatedAt()) : null);
 
             // on conflict
-            ps.setString(3, customer.getCustomerStatus().getValue());
-            ps.setTimestamp(9, customer.getUpdatedAt() != null ? Timestamp.valueOf(customer.getUpdatedAt()) : null);
+            ps.setString(10, customer.getCustomerStatus().getValue());
+            ps.setTimestamp(11, customer.getUpdatedAt() != null ? Timestamp.valueOf(customer.getUpdatedAt()) : null);
             ps.executeUpdate();
         } catch (SQLException e) {
-            throw new RuntimeException("Failed to save customer");
+            throw new RuntimeException("Failed to save customer", e);
         }
     }
     @Override
@@ -81,7 +81,7 @@ public class CustomerRepositoryImpl implements CustomerRepository {
     }
     @Override
     public boolean existsByEmail(EmailAddress emailAddress) {
-        String sql = "SELECT * FROM customers WHERE email = ?";
+        String sql = "SELECT 1 FROM customers WHERE email = ?";
 
         try (Connection conn = dataSource.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -97,7 +97,7 @@ public class CustomerRepositoryImpl implements CustomerRepository {
     }
     @Override
     public List<Customer> findAll() {
-        String sql = "SELECT * FROM customers WHERE email = ?";
+        String sql = "SELECT * FROM customers";
         List<Customer> result = new ArrayList<>();
 
         try (Connection conn = dataSource.getConnection();
@@ -114,7 +114,7 @@ public class CustomerRepositoryImpl implements CustomerRepository {
     private Customer mapRowToCustomer(ResultSet rs) throws SQLException {
         CustomerId id = CustomerId.of(rs.getString("id"));
         Role role = Role.valueOf(rs.getString("role"));
-        CustomerStatus customerStatus = CustomerStatus.of(rs.getString("currency"));
+        CustomerStatus customerStatus = CustomerStatus.of(rs.getString("status"));
         String name = rs.getString("name");
         EmailAddress email = EmailAddress.of(rs.getString("email"));
         PhoneNumber phoneNumber = PhoneNumber.of(rs.getString("phone"));
