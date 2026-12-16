@@ -60,6 +60,18 @@ public class CustomerMapper {
                 operationStatus.getDescription()
         );
     }
+
+    public static CustomerResponse failureResponseByEmail(String email, OperationStatus operationStatus) {
+        return new CustomerResponse(
+                null,
+                null,
+                email,
+                null,
+                null,
+                operationStatus.getValue(),
+                operationStatus.getDescription()
+        );
+    }
     public static RegisterCustomerResponse failureRegisterResponse(String customerId, OperationStatus operationStatus) {
         return new RegisterCustomerResponse(
                 customerId,

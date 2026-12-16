@@ -10,7 +10,7 @@ import lv.v3nom.application.service.TransactionService;
 import lv.v3nom.domain.exception.TransactionNotFoundException;
 import lv.v3nom.domain.model.Transaction;
 import lv.v3nom.domain.value.*;
-import lv.v3nom.infrastructure.repository.INMEM.TransactionRepository;
+import lv.v3nom.infrastructure.repository.DB.TransactionRepository;
 import lv.v3nom.infrastructure.time.impl.SystemDateTimeProvider;
 
 import java.time.LocalDateTime;
