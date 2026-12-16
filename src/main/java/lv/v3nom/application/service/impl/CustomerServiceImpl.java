@@ -11,7 +11,7 @@ import lv.v3nom.domain.exception.CustomerNotFoundException;
 import lv.v3nom.domain.model.Customer;
 import lv.v3nom.domain.security.PasswordHasher;
 import lv.v3nom.domain.value.*;
-import lv.v3nom.infrastructure.repository.INMEM.CustomerRepository;
+import lv.v3nom.infrastructure.repository.DB.CustomerRepository;
 import lv.v3nom.infrastructure.security.PermissionChecker;
 import lv.v3nom.infrastructure.time.impl.SystemDateTimeProvider;
 
@@ -419,7 +419,7 @@ public class CustomerServiceImpl implements CustomerService {
         } catch (IllegalArgumentException | CustomerNotFoundException e) {
             System.out.println("getCustomerByEmail - Customer not found: " + e.getMessage());
             OperationStatus operationStatus = OperationStatus.failure(e.getMessage());
-            CustomerResponse customerResponse = CustomerMapper.failureResponse(
+            CustomerResponse customerResponse = CustomerMapper.failureResponseByEmail(
                     request.getEmail(),
                     operationStatus
             );
@@ -429,7 +429,7 @@ public class CustomerServiceImpl implements CustomerService {
             System.err.println("getCustomerByEmail - Error: " + e.getMessage());
             e.printStackTrace();
             OperationStatus operationStatus = OperationStatus.failure(e.getMessage());
-            CustomerResponse customerResponse = CustomerMapper.failureResponse(
+            CustomerResponse customerResponse = CustomerMapper.failureResponseByEmail(
                     request.getEmail(),
                     operationStatus
             );

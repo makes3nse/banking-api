@@ -26,7 +26,13 @@ public class CustomerRepositoryImpl implements CustomerRepository {
     public void save(Customer customer) {
         String sql = "INSERT INTO customers (id, role, status, name, email, phone, pwd_hash, created_at, updated_at) " +
                 "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) " +
-                "ON CONFLICT (id) DO UPDATE SET status = ?, updated_at = ?";
+                "ON CONFLICT (id) DO UPDATE SET " +
+                "  name = EXCLUDED.name, " +
+                "  email = EXCLUDED.email, " +
+                "  phone = EXCLUDED.phone, " +
+                "  pwd_hash = EXCLUDED.pwd_hash, " +
+                "  status = EXCLUDED.status, " +
+                "  updated_at = EXCLUDED.updated_at";
         try (Connection conn = dataSource.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, customer.getId().getValue());
@@ -38,10 +44,6 @@ public class CustomerRepositoryImpl implements CustomerRepository {
             ps.setString(7, customer.getPassword().getValue());
             ps.setTimestamp(8, Timestamp.valueOf(customer.getCreatedAt()));
             ps.setTimestamp(9, customer.getUpdatedAt() != null ? Timestamp.valueOf(customer.getUpdatedAt()) : null);
-
-            // on conflict
-            ps.setString(10, customer.getCustomerStatus().getValue());
-            ps.setTimestamp(11, customer.getUpdatedAt() != null ? Timestamp.valueOf(customer.getUpdatedAt()) : null);
             ps.executeUpdate();
         } catch (SQLException e) {
             throw new RuntimeException("Failed to save customer", e);

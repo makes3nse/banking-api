@@ -18,15 +18,16 @@ import lv.v3nom.cli.impl.MenuRenderer;
 import lv.v3nom.cli.impl.SessionManagerImpl;
 import lv.v3nom.domain.security.PasswordHasher;
 import lv.v3nom.infrastructure.config.IdempotencyConfig;
+import lv.v3nom.infrastructure.db.DatabaseConnection;
 import lv.v3nom.infrastructure.di.DIContainer;
 import lv.v3nom.infrastructure.di.impl.DIContainerImpl;
 import lv.v3nom.infrastructure.idempotency.IdempotencyStore;
-import lv.v3nom.infrastructure.repository.INMEM.AccountRepository;
-import lv.v3nom.infrastructure.repository.INMEM.CustomerRepository;
-import lv.v3nom.infrastructure.repository.INMEM.TransactionRepository;
-import lv.v3nom.infrastructure.repository.INMEM.impl.AccountRepositoryImpl;
-import lv.v3nom.infrastructure.repository.INMEM.impl.CustomerRepositoryImpl;
-import lv.v3nom.infrastructure.repository.INMEM.impl.TransactionRepositoryImpl;
+import lv.v3nom.infrastructure.repository.DB.AccountRepository;
+import lv.v3nom.infrastructure.repository.DB.CustomerRepository;
+import lv.v3nom.infrastructure.repository.DB.TransactionRepository;
+import lv.v3nom.infrastructure.repository.DB.impl.AccountRepositoryImpl;
+import lv.v3nom.infrastructure.repository.DB.impl.CustomerRepositoryImpl;
+import lv.v3nom.infrastructure.repository.DB.impl.TransactionRepositoryImpl;
 import lv.v3nom.infrastructure.security.BCryptPasswordHasher;
 import lv.v3nom.infrastructure.security.TokenProvider;
 import lv.v3nom.infrastructure.security.TokenStore;
@@ -43,6 +44,8 @@ public class Main {
         DIContainer container = new DIContainerImpl();
         PasswordHasher hasher = new BCryptPasswordHasher();
 
+        Runtime.getRuntime().addShutdownHook(new Thread(DatabaseConnection::close));
+
         // gson
         Gson gson = new GsonBuilder()
                 .registerTypeAdapter(LocalDateTime.class, new LocalDateTimeAdapter())
@@ -55,9 +58,9 @@ public class Main {
         Scanner scanner = new Scanner(System.in);
 
         // repository
-        CustomerRepository customerRepository = new CustomerRepositoryImpl(gson, hasher);
-        AccountRepository accountRepository = new AccountRepositoryImpl(gson);
-        TransactionRepository transactionRepository = new TransactionRepositoryImpl(gson);
+        CustomerRepository customerRepository = new CustomerRepositoryImpl(hasher);
+        AccountRepository accountRepository = new AccountRepositoryImpl();
+        TransactionRepository transactionRepository = new TransactionRepositoryImpl();
         TokenStore tokenStore = new TokenStore(gson);
         // singletons
         container.registerInstance(CustomerRepository.class, customerRepository);
@@ -70,7 +73,6 @@ public class Main {
         container.register(TokenProvider.class, TokenProvider.class);
         container.register(DateTimeProvider.class, SystemDateTimeProvider.class);
         container.register(SessionManager.class, SessionManagerImpl.class);
-        container.register(IdempotencyConfig.class, IdempotencyConfig.class);
 
         // Idempotency store
         container.register(IdempotencyStore.class, IdempotencyStore.class);
@@ -107,8 +109,6 @@ public class Main {
             System.out.println("DI | Success. Instance getClass().getSimpleName: "
                     + transactionService.getClass().getSimpleName());
 
-            scanner.nextLine();
-
             if (menuRenderer == null) { System.out.println("menuRenderer is null"); }
             if (inputParser == null) { System.out.println("inputParser is null"); }
             if (sessionManager == null) { System.out.println("sessionManager is null"); }
@@ -131,6 +131,8 @@ public class Main {
 
         } catch (Exception e) {
             System.out.println(e);
+            System.out.println("\nStack Trace:");
+            e.printStackTrace();
         }
     }
 }
