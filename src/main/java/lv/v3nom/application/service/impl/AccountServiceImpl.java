@@ -12,7 +12,7 @@ import lv.v3nom.application.service.TransactionService;
 import lv.v3nom.domain.exception.AccountNotFoundException;
 import lv.v3nom.domain.model.Account;
 import lv.v3nom.domain.value.*;
-import lv.v3nom.infrastructure.repository.INMEM.AccountRepository;
+import lv.v3nom.infrastructure.repository.DB.AccountRepository;
 import lv.v3nom.infrastructure.time.impl.SystemDateTimeProvider;
 
 import java.util.ArrayList;
