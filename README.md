@@ -63,7 +63,7 @@ See [GitHub Issues with "roadmap" label](https://github.com/makes3nse/banking-cl
 
 - [x] In-Memory storage
 - [x] JSON local storage
-- [ ] PostgreSQL
+- [x] PostgreSQL
 - [ ] TOMCAT
 - [ ] SERVLET
 - [ ] Complete Web Support
